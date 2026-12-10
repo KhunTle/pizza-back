@@ -1,0 +1,22 @@
+# dependencies
+/node_modules
+
+# compiled output
+/dist
+/build
+*.tsbuildinfo
+
+# environment variables (keep .env.example only)
+.env
+.env.*
+!.env.example
+
+# keys & logs
+*.pem
+*.key
+*.log
+npm-debug.log*
+
+# coverage & IDE
+/coverage
+.DS_Store
