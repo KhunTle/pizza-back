@@ -51,7 +51,7 @@
 - [x] **Shop Module** (`GET /shop/status`, `PATCH /admin/shop/status`) — จัดการสถานะเปิด/ปิดร้าน และราคาพื้นฐาน (`180` / เพิ่มชีส `20`)
 - [x] **Uploads Module** (`POST /admin/upload`, static `/uploads/*`) — อัปโหลดรูปภาพสินค้า (JPG/PNG/WEBP ไม่เกิน 5MB)
 - [x] **Pizzas Module** (`GET /pizzas`, `POST/PATCH/DELETE /admin/pizzas`, `PATCH /admin/pizzas/:id/availability`) — จัดการเมนูและเปิด/ปิดสินค้า (Soft Delete + Real-time `menu:updated`)
-- [x] **Orders Module** (`POST /orders` [CustomerGuard], `GET /orders/:orderCode`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`) — บังคับลูกค้าล็อกอินก่อนสั่งซื้อ + ผูก `userId` + คำนวณราคาจาก DB เสมอ + Snapshot รายการ + Real-time `order:created` / `order:status_updated`
+- [x] **Orders Module** (`POST /orders` [CustomerGuard], `GET /orders/my` [CustomerGuard], `GET /orders/:orderCode`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`) — บังคับลูกค้าล็อกอินก่อนสั่งซื้อ + ผูก `userId` + ดูประวัติออเดอร์เฉพาะของตัวเอง (กัน IDOR) + คำนวณราคาจาก DB เสมอ + Snapshot รายการ + Real-time `order:created` / `order:status_updated`
 - [x] **Realtime Gateway** (`src/realtime/realtime.gateway.ts`) — Socket.IO แยกห้อง `admin` (ตรวจ Cookie) และ `order:{orderCode}`
 
 ---

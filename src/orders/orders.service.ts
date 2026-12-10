@@ -134,6 +134,15 @@ export class OrdersService {
     return fullOrder;
   }
 
+  async findByUserId(userId: string): Promise<Order[]> {
+    return this.orderRepo.find({
+      where: { userId },
+      relations: { items: true },
+      order: { createdAt: 'DESC' },
+      take: 50,
+    });
+  }
+
   async findByOrderCode(orderCode: string): Promise<Order> {
     const order = await this.orderRepo.findOne({
       where: { orderCode: orderCode.trim() },

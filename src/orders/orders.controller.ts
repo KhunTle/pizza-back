@@ -70,6 +70,15 @@ export class OrdersController {
     return this.ordersService.createOrder(body, req.customerUser.id);
   }
 
+  @Get('orders/my')
+  @UseGuards(CustomerGuard)
+  findMyOrders(@Req() req: AuthenticatedCustomerRequest) {
+    if (!req.customerUser) {
+      throw new UnauthorizedException('กรุณาเข้าสู่ระบบก่อนดูประวัติการสั่งซื้อ');
+    }
+    return this.ordersService.findByUserId(req.customerUser.id);
+  }
+
   @Get('orders/:orderCode')
   findByCode(@Param('orderCode') orderCode: string) {
     return this.ordersService.findByOrderCode(orderCode);
