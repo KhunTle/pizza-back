@@ -44,9 +44,13 @@
 
 ### รายการ Modules / Flows
 - [x] **Health Check** (`GET /health/db`) — ตรวจสอบการเชื่อมต่อ PostgreSQL (`pizza_shop`) ใน `AppController` / `AppService`
-- [ ] **Pizzas Module** (`/pizzas`) — Public: ดูเมนูพิซซ่า | Admin: เพิ่ม/แก้ไข/ลบเมนู
-- [ ] **Orders Module** (`/orders`) — Customer: สร้างออเดอร์ (คำนวณราคาจาก DB) & ดูสถานะ | Admin: ดูออเดอร์ทั้งหมด & เปลี่ยนสถานะ
-- [ ] **Auth Module** (`/auth`) — Login/Register และ Guard ตรวจสอบสิทธิ์ Admin/User
+- [x] **Users Entity** (`users` table) — เตรียมโครงสร้างรองรับ Google Login (`google_id`, `role`, `auth_provider`) ใน Phase 2
+- [x] **Auth Module** (`POST /admin/login`, `POST /admin/logout`, `GET /admin/me`) — ตรวจสอบ `ADMIN_PIN` ออก HttpOnly Cookie + `AdminGuard`
+- [x] **Shop Module** (`GET /shop/status`, `PATCH /admin/shop/status`) — จัดการสถานะเปิด/ปิดร้าน และราคาพื้นฐาน (`180` / เพิ่มชีส `20`)
+- [x] **Uploads Module** (`POST /admin/upload`, static `/uploads/*`) — อัปโหลดรูปภาพสินค้า (JPG/PNG/WEBP ไม่เกิน 5MB)
+- [x] **Pizzas Module** (`GET /pizzas`, `POST/PATCH/DELETE /admin/pizzas`, `PATCH /admin/pizzas/:id/availability`) — จัดการเมนูและเปิด/ปิดสินค้า (Soft Delete + Real-time `menu:updated`)
+- [x] **Orders Module** (`POST /orders`, `GET /orders/:orderCode`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`) — คำนวณราคาจาก DB เสมอ + Snapshot รายการ + Real-time `order:created` / `order:status_updated`
+- [x] **Realtime Gateway** (`src/realtime/realtime.gateway.ts`) — Socket.IO แยกห้อง `admin` (ตรวจ Cookie) และ `order:{orderCode}`
 
 ---
 
