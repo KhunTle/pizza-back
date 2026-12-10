@@ -44,12 +44,14 @@
 
 ### รายการ Modules / Flows
 - [x] **Health Check** (`GET /health/db`) — ตรวจสอบการเชื่อมต่อ PostgreSQL (`pizza_shop`) ใน `AppController` / `AppService`
-- [x] **Users Entity** (`users` table) — เตรียมโครงสร้างรองรับ Google Login (`google_id`, `role`, `auth_provider`) ใน Phase 2
-- [x] **Auth Module** (`POST /admin/login`, `POST /admin/logout`, `GET /admin/me`) — ตรวจสอบ `ADMIN_PIN` ออก HttpOnly Cookie + `AdminGuard`
+- [x] **Users Entity** (`users` table) — รองรับทั้ง Email/Password (`password_hash` แบบ bcrypt `select: false`) และโครงสร้างสำหรับ Google Login (`google_id`, `role`, `auth_provider`)
+- [x] **Auth Module** — แยก 2 ระบบอย่างชัดเจน:
+  - **Admin Auth** (`POST /admin/login`, `POST /admin/logout`, `GET /admin/me`) — ตรวจสอบบัญชีแอดมินจริงในตาราง `users` (`role = 'ADMIN'`, Username/Email + Password แบบ bcrypt, ไม่มี Endpoint สมัครแอดมิน — สร้างผ่านสคริปต์ `npm.cmd run seed:admin` เท่านั้น) ออก HttpOnly Cookie (`pizza_admin_session`) + `AdminGuard`
+  - **Customer Auth** (`POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`) — สมัคร/เข้าสู่ระบบด้วย Email/Password (bcrypt + Rate Limiting) ออก HttpOnly Cookie (`pizza_customer_session`) + `CustomerGuard`
 - [x] **Shop Module** (`GET /shop/status`, `PATCH /admin/shop/status`) — จัดการสถานะเปิด/ปิดร้าน และราคาพื้นฐาน (`180` / เพิ่มชีส `20`)
 - [x] **Uploads Module** (`POST /admin/upload`, static `/uploads/*`) — อัปโหลดรูปภาพสินค้า (JPG/PNG/WEBP ไม่เกิน 5MB)
 - [x] **Pizzas Module** (`GET /pizzas`, `POST/PATCH/DELETE /admin/pizzas`, `PATCH /admin/pizzas/:id/availability`) — จัดการเมนูและเปิด/ปิดสินค้า (Soft Delete + Real-time `menu:updated`)
-- [x] **Orders Module** (`POST /orders`, `GET /orders/:orderCode`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`) — คำนวณราคาจาก DB เสมอ + Snapshot รายการ + Real-time `order:created` / `order:status_updated`
+- [x] **Orders Module** (`POST /orders` [CustomerGuard], `GET /orders/:orderCode`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`) — บังคับลูกค้าล็อกอินก่อนสั่งซื้อ + ผูก `userId` + คำนวณราคาจาก DB เสมอ + Snapshot รายการ + Real-time `order:created` / `order:status_updated`
 - [x] **Realtime Gateway** (`src/realtime/realtime.gateway.ts`) — Socket.IO แยกห้อง `admin` (ตรวจ Cookie) และ `order:{orderCode}`
 
 ---

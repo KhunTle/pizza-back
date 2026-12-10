@@ -7,11 +7,17 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import { AdminGuard } from '../auth/admin.guard.js';
+import {
+  type AuthenticatedCustomerRequest,
+  CustomerGuard,
+} from '../auth/customer.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import type { OrderStatus } from './entities/order.entity.js';
 import { OrdersService } from './orders.service.js';
@@ -51,12 +57,17 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post('orders')
+  @UseGuards(CustomerGuard)
   @Throttle({ default: { limit: 15, ttl: 60000 } })
   create(
     @Body(new ZodValidationPipe(createOrderSchema))
     body: z.infer<typeof createOrderSchema>,
+    @Req() req: AuthenticatedCustomerRequest,
   ) {
-    return this.ordersService.createOrder(body);
+    if (!req.customerUser) {
+      throw new UnauthorizedException('กรุณาเข้าสู่ระบบก่อนสั่งซื้อ');
+    }
+    return this.ordersService.createOrder(body, req.customerUser.id);
   }
 
   @Get('orders/:orderCode')

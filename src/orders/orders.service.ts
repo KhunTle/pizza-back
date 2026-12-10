@@ -55,7 +55,7 @@ export class OrdersService {
     return `PZ-${y}${m}${d}-${rand}`;
   }
 
-  async createOrder(input: CreateOrderInput): Promise<Order> {
+  async createOrder(input: CreateOrderInput, userId: string): Promise<Order> {
     const settings = await this.shopService.getSettings();
     if (!settings.isShopOpen) {
       throw new BadRequestException(
@@ -109,7 +109,7 @@ export class OrdersService {
     const saved = await this.dataSource.transaction(async (manager) => {
       const order = manager.create(Order, {
         orderCode: this.generateOrderCode(),
-        userId: null,
+        userId,
         customerName: input.customerName.trim(),
         customerPhone: input.customerPhone.trim(),
         deliveryType: input.deliveryType,

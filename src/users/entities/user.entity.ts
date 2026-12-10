@@ -19,6 +19,9 @@ export class User {
   @Column({ type: 'varchar', length: 255, unique: true })
   email!: string;
 
+  @Column({ type: 'varchar', length: 100, unique: true, nullable: true })
+  username!: string | null;
+
   @Column({ type: 'varchar', length: 150 })
   name!: string;
 
@@ -38,10 +41,19 @@ export class User {
   googleId!: string | null;
 
   @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+    select: false,
+  })
+  passwordHash!: string | null;
+
+  @Column({
     name: 'auth_provider',
     type: 'varchar',
     length: 20,
-    default: 'GOOGLE',
+    default: 'LOCAL',
   })
   authProvider!: AuthProvider;
 

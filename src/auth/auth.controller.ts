@@ -7,19 +7,23 @@ import {
   Post,
   Req,
   Res,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
-import { ADMIN_COOKIE_NAME, AuthService } from './auth.service.js';
+import {
+  ADMIN_COOKIE_NAME,
+  ADMIN_SESSION_MAX_AGE_MS,
+  AuthService,
+} from './auth.service.js';
 
-const loginSchema = z.object({
-  pin: z.string().min(1, 'กรุณากรอกรหัสผ่านร้าน'),
+const adminLoginSchema = z.object({
+  username: z.string().trim().min(1, 'กรุณากรอกชื่อผู้ใช้').max(150),
+  password: z.string().min(1, 'กรุณากรอกรหัสผ่าน').max(100),
 });
 
-type LoginDto = z.infer<typeof loginSchema>;
+type AdminLoginDto = z.infer<typeof adminLoginSchema>;
 
 @Controller('admin')
 export class AuthController {
@@ -28,41 +32,53 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  login(
-    @Body(new ZodValidationPipe(loginSchema)) body: LoginDto,
+  async login(
+    @Body(new ZodValidationPipe(adminLoginSchema)) body: AdminLoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    if (!this.authService.verifyPin(body.pin)) {
-      throw new UnauthorizedException('รหัสผ่านร้านไม่ถูกต้อง');
-    }
+    const admin = await this.authService.loginAdmin(
+      body.username,
+      body.password,
+    );
 
-    const token = this.authService.createSessionToken();
+    const token = this.authService.createSessionToken(admin.id);
     res.cookie(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      maxAge: ADMIN_SESSION_MAX_AGE_MS,
       path: '/',
     });
 
-    return { authenticated: true };
+    return { authenticated: true, admin };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(ADMIN_COOKIE_NAME, { path: '/' });
-    return { authenticated: false };
+    return { authenticated: false, admin: null };
   }
 
   @Get('me')
-  me(@Req() req: Request) {
+  async me(@Req() req: Request) {
     const token =
       (req.cookies?.[ADMIN_COOKIE_NAME] as string | undefined) ??
       this.authService.parseCookieFromHeader(
         req.headers.cookie,
         ADMIN_COOKIE_NAME,
       );
-    return { authenticated: this.authService.verifySessionToken(token) };
+
+    const verified = this.authService.verifySessionToken(token);
+    if (!verified) {
+      return { authenticated: false, admin: null };
+    }
+
+    const admin = await this.authService.findAdminById(verified.userId);
+    if (!admin) {
+      return { authenticated: false, admin: null };
+    }
+
+    return { authenticated: true, admin };
   }
 }
